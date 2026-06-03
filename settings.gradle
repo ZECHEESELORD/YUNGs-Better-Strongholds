@@ -10,7 +10,7 @@ pluginManagement {
                 }
             }
             filter {
-                includeGroup("net.fabricmc")
+                includeGroupAndSubgroups("net.fabricmc")
                 includeGroup("fabric-loom")
             }
         }
@@ -56,4 +56,13 @@ plugins {
 }
 
 rootProject.name = 'betterstrongholds'
-include("Common", "Fabric", "NeoForge")
+include("Common", "Fabric")
+
+if (!startParameter.projectProperties.containsKey("fabricOnly")) {
+    include("NeoForge")
+}
+
+def localYungsApi = file("../yungapi")
+if (localYungsApi.exists()) {
+    includeBuild(localYungsApi)
+}
