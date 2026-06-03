@@ -38,7 +38,9 @@ public class ItemFrameProcessor extends StructureEntityProcessor {
             // Determine which pool we are grabbing from
             String item;
             try {
-                item = globalEntityInfo.nbt.getCompound("Item").get("id").toString();
+                item = globalEntityInfo.nbt.getCompound("Item")
+                    .map(itemTag -> itemTag.getStringOr("id", "minecraft:air"))
+                    .orElse("minecraft:air");
             } catch (Exception e) {
                 BetterStrongholdsCommon.LOGGER.info("Unable to randomize item frame at {}", globalEntityInfo.blockPos);
                 return globalEntityInfo;
@@ -46,17 +48,20 @@ public class ItemFrameProcessor extends StructureEntityProcessor {
 
             // Set the item in the item frame's NBT
             CompoundTag newNBT = globalEntityInfo.nbt.copy();
-            if (item.equals("\"minecraft:iron_sword\"")) { // Armoury pool
+            CompoundTag itemTag = newNBT.getCompoundOrEmpty("Item");
+            if (item.equals("minecraft:iron_sword")) { // Armoury pool
                 String randomItemString = BuiltInRegistries.ITEM.getKey(ItemFrameChances.get().getArmouryItem(random)).toString();
                 if (!randomItemString.equals("minecraft:air")) {
-                    newNBT.getCompound("Item").putString("id", randomItemString);
+                    itemTag.putString("id", randomItemString);
+                    newNBT.put("Item", itemTag);
                 } else {
                     newNBT.remove("Item");
                 }
-            } else if (item.equals("\"minecraft:bread\"")) { // Storage pool
+            } else if (item.equals("minecraft:bread")) { // Storage pool
                 String randomItemString = BuiltInRegistries.ITEM.getKey(ItemFrameChances.get().getStorageItem(random)).toString();
                 if (!randomItemString.equals("minecraft:air")) {
-                    newNBT.getCompound("Item").putString("id", randomItemString);
+                    itemTag.putString("id", randomItemString);
+                    newNBT.put("Item", itemTag);
                 } else {
                     newNBT.remove("Item");
                 }
